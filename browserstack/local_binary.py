@@ -74,8 +74,14 @@ class LocalBinary:
     LocalBinary._version = version
 
   def is_alpine(self):
-    response = subprocess.check_output(["grep", "-w", "NAME", "/etc/os-release"])
-    return response.decode('utf-8').find('Alpine') > -1
+    try:
+      with open('/etc/os-release') as os_release:
+        for line in os_release:
+          if line.startswith('NAME=') and 'Alpine' in line:
+            return True
+    except (IOError, OSError):
+      pass
+    return False
 
   def __make_path(self, dest_path):
     try:
