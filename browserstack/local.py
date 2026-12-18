@@ -120,12 +120,22 @@ class Local:
       data = json.loads(output_string)
 
       if data['state'] != "connected":
-        raise BrowserStackLocalError(data["message"]["message"])
+        raise BrowserStackLocalError(self._error_message(data))
       else:
         self.pid = data['pid']
     except ValueError:
       logger.error("BinaryOutputParseError: Raw String = '{}'".format(output_string) )
       raise BrowserStackLocalError('Error parsing JSON output from daemon. Raw String = "{}"'.format(output_string))
+
+  @staticmethod
+  def _error_message(data):
+    # Failures usually come as {"state": ..., "message": {"message": ...}}, but
+    # not every non-connected payload carries a nested message. Indexing it
+    # blindly raised KeyError/TypeError instead of BrowserStackLocalError.
+    message = data.get('message')
+    if isinstance(message, dict):
+      message = message.get('message')
+    return message or 'Failed to start BrowserStack Local'
 
   def isRunning(self):
     return hasattr(self, 'pid') and psutil.pid_exists(self.pid)
