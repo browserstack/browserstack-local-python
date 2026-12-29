@@ -14,6 +14,7 @@ setup(
   url = 'https://github.com/browserstack/browserstack-local-python',
   download_url = 'https://github.com/browserstack/browserstack-local-python/archive/master.zip',
   keywords = ['BrowserStack', 'Local', 'selenium', 'testing'],
+  license = 'MIT',
   classifiers = [],
   install_requires=[
         'psutil>=5.6.6',
