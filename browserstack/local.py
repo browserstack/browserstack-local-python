@@ -5,6 +5,7 @@ from browserstack.local_binary import LocalBinary
 from browserstack.bserrors import BrowserStackLocalError
 
 logger = logging.getLogger(__name__)
+STOP_TIMEOUT_SECONDS = 30
 try:
     from importlib.metadata import version as package_version, PackageNotFoundError
 except:
@@ -132,8 +133,16 @@ class Local:
 
   def stop(self):
     try:
-      proc = subprocess.Popen(self._generate_stop_cmd(), stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-      (out, err) = proc.communicate()
+      # The stop helper's output is unused. Avoid waiting on pipes that a
+      # daemon may inherit, and bound the time spent waiting for the helper.
+      with subprocess.Popen(self._generate_stop_cmd(), stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL) as proc:
+        try:
+          proc.wait(timeout=STOP_TIMEOUT_SECONDS)
+        except subprocess.TimeoutExpired:
+          proc.kill()
+          proc.wait()
+          logger.warning('BrowserStack Local stop timed out; connection status is unknown')
     except Exception as e:
       return
 
