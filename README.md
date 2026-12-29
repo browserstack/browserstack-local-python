@@ -32,6 +32,10 @@ bs_local.stop()
 
 ```
 
+`stop()` waits up to 30 seconds for the stop command. If it times out, the
+helper process is terminated and a warning is logged; the Local connection
+may still be running. Use `isRunning()` to check its status.
+
 ## Arguments
 
 Apart from the key, all other BrowserStack Local modifiers are optional. For the full list of modifiers, refer [BrowserStack Local modifiers](https://www.browserstack.com/local-testing#modifiers). For examples, refer below -  
